@@ -1,246 +1,96 @@
+import {
+   registerUser,
+   loginUser
+} from "./auth.service.js";
 
-import jwt from "jsonwebtoken";
-
-import bcrypt from "bcryptjs";
-
-import User
-from "../../models/user.model.js";
+import User from "../../models/user.model.js";
 
 import {
    sendResponse
 } from "../../utils/response.js";
 
 
-
 // REGISTER
 
-export const register =
-async (req, res) => {
-
+export const register = async (req, res) => {
    try {
 
-      const {
+      const user = await registerUser(req.body);
 
-         fullName,
-
-         email,
-
-         password
-
-      } = req.body;
-
-      const existingUser =
-         await User.findOne({
-
-            email
-         });
-
-      if (existingUser) {
-
-         return sendResponse(
-
-            res,
-
-            400,
-
-            false,
-
-            "User already exists"
-         );
-      }
-
-      const hashedPassword =
-         await bcrypt.hash(
-            password,
-            10
-         );
-
-      const user =
-         await User.create({
-
-            fullName,
-
-            email,
-
-            password:
-               hashedPassword
-         });
-
-      sendResponse(
-
+      return sendResponse(
          res,
-
          201,
-
          true,
-
          "User registered successfully",
-
          user
       );
 
    } catch (error) {
 
-      res.status(500).json({
-
-         success: false,
-
-         message: error.message
-      });
+      return sendResponse(
+         res,
+         400,
+         false,
+         error.message
+      );
    }
 };
-
 
 
 // LOGIN
 
-export const login =
-async (req, res) => {
-
+export const login = async (req, res) => {
    try {
 
-      const {
+      const result = await loginUser(
+         req.body.email,
+         req.body.password
+      );
 
-         email,
-
-         password
-
-      } = req.body;
-
-      const user =
-         await User.findOne({
-
-            email
-
-         }).select("+password");
-
-      if (!user) {
-
-         return sendResponse(
-
-            res,
-
-            400,
-
-            false,
-
-            "Invalid credentials"
-         );
-      }
-
-      const isPasswordMatched =
-         await bcrypt.compare(
-
-            password,
-
-            user.password
-         );
-
-      if (!isPasswordMatched) {
-
-         return sendResponse(
-
-            res,
-
-            400,
-
-            false,
-
-            "Invalid credentials"
-         );
-      }
-
-      const token =
-         jwt.sign(
-
-            {
-
-               id: user._id,
-
-               role: user.role,
-
-               organizationId:
-                  user.organizationId
-
-            },
-
-            process.env.JWT_SECRET,
-
-            {
-
-               expiresIn: "7d"
-            }
-         );
-
-      const userWithoutPassword =
-         await User.findById(
-            user._id
-         );
-
-      sendResponse(
-
+      return sendResponse(
          res,
-
          200,
-
          true,
-
          "Login successful",
-
-         {
-
-            token,
-
-            user:
-               userWithoutPassword
-         }
+         result
       );
 
    } catch (error) {
 
-      res.status(500).json({
-
-         success: false,
-
-         message: error.message
-      });
+      return sendResponse(
+         res,
+         400,
+         false,
+         error.message
+      );
    }
 };
 
+
 // GET CURRENT USER
 
-export const getMeController =
-async (req, res) => {
-
+export const getMeController = async (req, res) => {
    try {
 
-      const user =
-         await User.findById(
+      const user = await User.findById(
+         req.user._id
+      ).select("-password");
 
-            req.user.id
-
-         ).select("-password");
-
-      sendResponse(
-
+      return sendResponse(
          res,
-
          200,
-
          true,
-
          "User fetched successfully",
-
          user
       );
 
    } catch (error) {
 
-      res.status(500).json({
-
-         success: false,
-
-         message: error.message
-      });
+      return sendResponse(
+         res,
+         500,
+         false,
+         error.message
+      );
    }
 };

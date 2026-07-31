@@ -1,11 +1,7 @@
 import {
-
    createSubject,
-
    getAllSubjects,
-
    getSubjectById
-
 } from "./subject.service.js";
 
 import {
@@ -13,19 +9,21 @@ import {
 } from "../../utils/response.js";
 
 
+// CREATE SUBJECT
 
-export const createSubjectController =
-async (req, res) => {
+export const createSubjectController = async (
+   req,
+   res
+) => {
 
    try {
 
-      const subject =
-         await createSubject(
-            req.body,
-            req.user
-         );
+      const subject = await createSubject(
+         req.body,
+         req.user
+      );
 
-      sendResponse(
+      return sendResponse(
          res,
          201,
          true,
@@ -35,30 +33,31 @@ async (req, res) => {
 
    } catch (error) {
 
-      res.status(400).json({
-
-         success: false,
-
-         message:
-            error.message
-      });
+      return sendResponse(
+         res,
+         400,
+         false,
+         error.message
+      );
    }
 };
 
 
+// GET ALL SUBJECTS
 
-export const getAllSubjectsController =
-async (req, res) => {
+export const getAllSubjectsController = async (
+   req,
+   res
+) => {
 
    try {
 
       const subjects =
          await getAllSubjects(
-
             req.user.organizationId
          );
 
-      sendResponse(
+      return sendResponse(
          res,
          200,
          true,
@@ -68,43 +67,32 @@ async (req, res) => {
 
    } catch (error) {
 
-      res.status(500).json({
-
-         success: false,
-
-         message:
-            error.message
-      });
+      return sendResponse(
+         res,
+         500,
+         false,
+         error.message
+      );
    }
 };
 
 
+// GET SINGLE SUBJECT
 
-export const getSubjectByIdController =
-async (req, res) => {
+export const getSubjectByIdController = async (
+   req,
+   res
+) => {
 
    try {
 
       const subject =
          await getSubjectById(
-
             req.params.subjectId,
-
             req.user.organizationId
          );
 
-      if (!subject) {
-
-         return res.status(404).json({
-
-            success: false,
-
-            message:
-               "Subject not found"
-         });
-      }
-
-      sendResponse(
+      return sendResponse(
          res,
          200,
          true,
@@ -114,12 +102,11 @@ async (req, res) => {
 
    } catch (error) {
 
-      res.status(500).json({
-
-         success: false,
-
-         message:
-            error.message
-      });
+      return sendResponse(
+         res,
+         404,
+         false,
+         error.message
+      );
    }
 };

@@ -1,100 +1,74 @@
-
 import {
-
    createOrganization,
-
    getOrganizationByIdService,
-
    getAllOrganizationsService
-
 } from "./organization.service.js";
 
-import {
-   sendResponse
-} from "../../utils/response.js";
-
+import { sendResponse } from "../../utils/response.js";
 
 
 // CREATE ORGANIZATION
 
-export const createOrganizationController =
-async (req, res) => {
-
+export const createOrganizationController = async (
+   req,
+   res
+) => {
    try {
 
       const organization =
-         await createOrganization(
-            req.body
-         );
+         await createOrganization(req.body);
 
-      sendResponse(
-
+      return sendResponse(
          res,
-
          201,
-
          true,
-
          "Organization created successfully",
-
          organization
       );
 
    } catch (error) {
 
-      res.status(400).json({
-
-         success: false,
-
-         message: error.message
-      });
+      return sendResponse(
+         res,
+         400,
+         false,
+         error.message
+      );
    }
 };
 
 
+// GET ORGANIZATION
 
-// GET SINGLE ORGANIZATION
-
-export const getOrganizationByIdController =
-async (req, res) => {
-
+export const getOrganizationByIdController = async (
+   req,
+   res
+) => {
    try {
 
       const organization =
          await getOrganizationByIdService(
-
             req.params.organizationId
          );
 
-      if (!organization) {
-
-         return res.status(404).json({
-
-            success: false,
-
-            message:
-               "Organization not found"
-         });
-      }
-
-      res.status(200).json({
-
-         success: true,
-
-         data: organization
-      });
+      return sendResponse(
+         res,
+         200,
+         true,
+         "Organization fetched successfully",
+         organization
+      );
 
    } catch (error) {
 
-      res.status(500).json({
-
-         success: false,
-
-         message: error.message
-      });
+      return sendResponse(
+         res,
+         404,
+         false,
+         error.message
+      );
    }
 };
-
 
 
 // GET ALL ORGANIZATIONS
@@ -107,20 +81,21 @@ async (req, res) => {
       const organizations =
          await getAllOrganizationsService();
 
-      res.status(200).json({
-
-         success: true,
-
-         data: organizations
-      });
+      return sendResponse(
+         res,
+         200,
+         true,
+         "Organizations fetched successfully",
+         organizations
+      );
 
    } catch (error) {
 
-      res.status(500).json({
-
-         success: false,
-
-         message: error.message
-      });
+      return sendResponse(
+         res,
+         500,
+         false,
+         error.message
+      );
    }
 };

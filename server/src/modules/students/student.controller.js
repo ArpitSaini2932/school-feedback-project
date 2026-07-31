@@ -1,12 +1,7 @@
-
 import {
-
    createStudent,
-
    getStudentByIdService,
-
    getAllStudentsService
-
 } from "./student.service.js";
 
 import {
@@ -14,121 +9,105 @@ import {
 } from "../../utils/response.js";
 
 
-
 // CREATE STUDENT
 
-export const createStudentController =
-async (req, res) => {
+export const createStudentController = async (
+   req,
+   res
+) => {
 
    try {
 
       const student =
          await createStudent(
-
             req.body,
-
             req.user
          );
 
-      sendResponse(
-
+      return sendResponse(
          res,
-
          201,
-
          true,
-
          "Student created successfully",
-
          student
       );
 
    } catch (error) {
 
-      res.status(400).json({
-
-         success: false,
-
-         message: error.message
-      });
+      return sendResponse(
+         res,
+         400,
+         false,
+         error.message
+      );
    }
 };
 
 
-
 // GET SINGLE STUDENT
 
-export const getStudentByIdController =
-async (req, res) => {
+export const getStudentByIdController = async (
+   req,
+   res
+) => {
 
    try {
 
       const student =
          await getStudentByIdService(
-
             req.params.studentId,
-
             req.user.organizationId
          );
 
-      if (!student) {
-
-         return res.status(404).json({
-
-            success: false,
-
-            message:
-               "Student not found"
-         });
-      }
-
-      res.status(200).json({
-
-         success: true,
-
-         data: student
-      });
+      return sendResponse(
+         res,
+         200,
+         true,
+         "Student fetched successfully",
+         student
+      );
 
    } catch (error) {
 
-      res.status(500).json({
-
-         success: false,
-
-         message: error.message
-      });
+      return sendResponse(
+         res,
+         404,
+         false,
+         error.message
+      );
    }
 };
 
 
-
 // GET ALL STUDENTS
 
-export const getAllStudentsController =
-async (req, res) => {
+export const getAllStudentsController = async (
+   req,
+   res
+) => {
 
    try {
 
       const students =
          await getAllStudentsService(
-
             req.user.organizationId
          );
 
-      res.status(200).json({
-
-         success: true,
-
-         data: students
-      });
+      return sendResponse(
+         res,
+         200,
+         true,
+         "Students fetched successfully",
+         students
+      );
 
    } catch (error) {
 
-      res.status(500).json({
-
-         success: false,
-
-         message: error.message
-      });
+      return sendResponse(
+         res,
+         500,
+         false,
+         error.message
+      );
    }
 };

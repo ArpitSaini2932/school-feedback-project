@@ -1,0 +1,12 @@
+export const UNDERSTANDING_LEVELS = {
+
+   EXCELLENT: "EXCELLENT",
+
+   GOOD: "GOOD",
+
+   AVERAGE: "AVERAGE",
+
+   WEAK: "WEAK",
+
+   CRITICAL: "CRITICAL"
+};

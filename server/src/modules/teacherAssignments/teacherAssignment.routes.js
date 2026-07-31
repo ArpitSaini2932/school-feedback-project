@@ -26,7 +26,8 @@ import {
 
    getAllTeacherAssignmentsController,
 
-   getTeacherAssignmentByIdController
+   getTeacherAssignmentByIdController,
+   getMyAssignmentsController
 
 } from "./teacherAssignment.controller.js";
 
@@ -64,6 +65,19 @@ router.get(
 
 router.get(
 
+   "/my-assignments",
+
+   protect,
+
+   authorizeRoles(
+      ROLES.TEACHER
+   ),
+
+   getMyAssignmentsController
+);
+
+router.get(
+
    "/:assignmentId",
 
    protect,
@@ -74,5 +88,7 @@ router.get(
 
    getTeacherAssignmentByIdController
 );
+
+
 
 export default router;

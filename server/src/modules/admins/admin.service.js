@@ -1,39 +1,43 @@
-
 import bcrypt from "bcryptjs";
 
-import User
-from "../../models/user.model.js";
+import User from "../../models/user.model.js";
+import Organization from "../../models/organization.model.js";
 
-import {
-   ROLES
-} from "../../constants/roles.js";
-
+import { ROLES } from "../../constants/roles.js";
 
 
 // CREATE ADMIN
 
-export const createAdmin =
-async (adminData) => {
+export const createAdmin = async (adminData) => {
+
+   const organization =
+      await Organization.findById(
+         adminData.organizationId
+      );
+
+   if (!organization) {
+      throw new Error(
+         "Organization not found."
+      );
+   }
 
    const existingUser =
       await User.findOne({
-
          email:
-         adminData.email
+            adminData.email
+               .toLowerCase()
+               .trim()
       });
 
    if (existingUser) {
-
       throw new Error(
-         "User already exists"
+         "User already exists."
       );
    }
 
    const hashedPassword =
       await bcrypt.hash(
-
          adminData.password,
-
          10
       );
 
@@ -44,7 +48,9 @@ async (adminData) => {
             adminData.fullName,
 
          email:
-            adminData.email,
+            adminData.email
+               .toLowerCase()
+               .trim(),
 
          password:
             hashedPassword,
@@ -53,12 +59,15 @@ async (adminData) => {
             ROLES.ADMIN,
 
          organizationId:
-            adminData.organizationId
+            adminData.organizationId,
+
+         isActive: true
       });
 
-   return admin;
+   return await User.findById(
+      admin._id
+   );
 };
-
 
 
 // GET SINGLE ADMIN
@@ -66,15 +75,23 @@ async (adminData) => {
 export const getAdminByIdService =
 async (adminId) => {
 
-   return await User.findOne({
+   const admin =
+      await User.findOne({
 
-      _id: adminId,
+         _id: adminId,
 
-      role: ROLES.ADMIN
+         role: ROLES.ADMIN
 
-   }).select("-password");
+      }).select("-password");
+
+   if (!admin) {
+      throw new Error(
+         "Admin not found."
+      );
+   }
+
+   return admin;
 };
-
 
 
 // GET ALL ADMINS
@@ -86,5 +103,10 @@ async () => {
 
       role: ROLES.ADMIN
 
-   }).select("-password");
+   })
+      .select("-password")
+      .sort({
+         fullName: 1
+      });
+
 };

@@ -1,126 +1,91 @@
-
 import {
-
    createAdmin,
-
    getAdminByIdService,
-
    getAllAdminsService
-
 } from "./admin.service.js";
 
-import {
-   sendResponse
-} from "../../utils/response.js";
-
+import { sendResponse } from "../../utils/response.js";
 
 
 // CREATE ADMIN
 
-export const createAdminController =
-async (req, res) => {
-
+export const createAdminController = async (req, res) => {
    try {
 
-      const admin =
-         await createAdmin(
-            req.body
-         );
+      const admin = await createAdmin(req.body);
 
-      sendResponse(
-
+      return sendResponse(
          res,
-
          201,
-
          true,
-
          "Admin created successfully",
-
          admin
       );
 
    } catch (error) {
 
-      res.status(400).json({
-
-         success: false,
-
-         message: error.message
-      });
+      return sendResponse(
+         res,
+         400,
+         false,
+         error.message
+      );
    }
 };
-
 
 
 // GET SINGLE ADMIN
 
-export const getAdminByIdController =
-async (req, res) => {
-
+export const getAdminByIdController = async (req, res) => {
    try {
 
-      const admin =
-         await getAdminByIdService(
+      const admin = await getAdminByIdService(
+         req.params.adminId
+      );
 
-            req.params.adminId
-         );
-
-      if (!admin) {
-
-         return res.status(404).json({
-
-            success: false,
-
-            message:
-               "Admin not found"
-         });
-      }
-
-      res.status(200).json({
-
-         success: true,
-
-         data: admin
-      });
+      return sendResponse(
+         res,
+         200,
+         true,
+         "Admin fetched successfully",
+         admin
+      );
 
    } catch (error) {
 
-      res.status(500).json({
-
-         success: false,
-
-         message: error.message
-      });
+      return sendResponse(
+         res,
+         404,
+         false,
+         error.message
+      );
    }
 };
 
 
-
 // GET ALL ADMINS
 
-export const getAllAdminsController =
-async (req, res) => {
-
+export const getAllAdminsController = async (req, res) => {
    try {
 
       const admins =
          await getAllAdminsService();
 
-      res.status(200).json({
-
-         success: true,
-
-         data: admins
-      });
+      return sendResponse(
+         res,
+         200,
+         true,
+         "Admins fetched successfully",
+         admins
+      );
 
    } catch (error) {
 
-      res.status(500).json({
-
-         success: false,
-
-         message: error.message
-      });
+      return sendResponse(
+         res,
+         500,
+         false,
+         error.message
+      );
    }
 };

@@ -21,63 +21,32 @@ import {
 } from "../../validations/subject.validation.js";
 
 import {
-
    createSubjectController,
-
    getAllSubjectsController,
-
    getSubjectByIdController
-
 } from "./subject.controller.js";
 
 const router = express.Router();
 
-
-
 router.post(
-
    "/",
-
    protect,
-
-   authorizeRoles(
-      ROLES.ADMIN
-   ),
-
-   validate(
-      createSubjectSchema
-   ),
-
+   authorizeRoles(ROLES.ADMIN),
+   validate(createSubjectSchema),
    createSubjectController
 );
 
-
-
 router.get(
-
    "/",
-
    protect,
-
-   authorizeRoles(
-      ROLES.ADMIN
-   ),
-
+   authorizeRoles(ROLES.ADMIN),
    getAllSubjectsController
 );
 
-
-
 router.get(
-
    "/:subjectId",
-
    protect,
-
-   authorizeRoles(
-      ROLES.ADMIN
-   ),
-
+   authorizeRoles(ROLES.ADMIN),
    getSubjectByIdController
 );
 

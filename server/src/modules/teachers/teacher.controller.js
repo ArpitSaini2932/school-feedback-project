@@ -1,4 +1,3 @@
-
 import {
    createTeacher,
    getTeacherByIdService,
@@ -10,11 +9,12 @@ import {
 } from "../../utils/response.js";
 
 
-
 // CREATE TEACHER
 
-export const createTeacherController =
-async (req, res) => {
+export const createTeacherController = async (
+   req,
+   res
+) => {
 
    try {
 
@@ -24,106 +24,90 @@ async (req, res) => {
             req.user
          );
 
-      sendResponse(
-
+      return sendResponse(
          res,
-
          201,
-
          true,
-
          "Teacher created successfully",
-
          teacher
       );
 
    } catch (error) {
 
-      res.status(400).json({
-
-         success: false,
-
-         message: error.message
-      });
+      return sendResponse(
+         res,
+         400,
+         false,
+         error.message
+      );
    }
 };
 
 
-
 // GET SINGLE TEACHER
 
-export const getTeacherByIdController =
-async (req, res) => {
+export const getTeacherByIdController = async (
+   req,
+   res
+) => {
 
    try {
 
       const teacher =
          await getTeacherByIdService(
-
             req.params.teacherId,
-
             req.user.organizationId
          );
 
-      if (!teacher) {
-
-         return res.status(404).json({
-
-            success: false,
-
-            message:
-               "Teacher not found"
-         });
-      }
-
-      res.status(200).json({
-
-         success: true,
-
-         data: teacher
-      });
+      return sendResponse(
+         res,
+         200,
+         true,
+         "Teacher fetched successfully",
+         teacher
+      );
 
    } catch (error) {
 
-      res.status(500).json({
-
-         success: false,
-
-         message: error.message
-      });
+      return sendResponse(
+         res,
+         404,
+         false,
+         error.message
+      );
    }
 };
 
 
-
 // GET ALL TEACHERS
 
-export const getAllTeachersController =
-async (req, res) => {
+export const getAllTeachersController = async (
+   req,
+   res
+) => {
 
    try {
 
       const teachers =
          await getAllTeachersService(
-
             req.user.organizationId
          );
 
-      res.status(200).json({
-
-         success: true,
-
-         data: teachers
-      });
+      return sendResponse(
+         res,
+         200,
+         true,
+         "Teachers fetched successfully",
+         teachers
+      );
 
    } catch (error) {
 
-      res.status(500).json({
-
-         success: false,
-
-         message: error.message
-      });
+      return sendResponse(
+         res,
+         500,
+         false,
+         error.message
+      );
    }
 };
-

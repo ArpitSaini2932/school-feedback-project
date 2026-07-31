@@ -1,11 +1,8 @@
 import {
-
    createClassroom,
-
    getAllClassrooms,
-
-   getClassroomById
-
+   getClassroomById,
+   getStudentsOfClassroom
 } from "./classroom.service.js";
 
 import {
@@ -13,130 +10,137 @@ import {
 } from "../../utils/response.js";
 
 
+// CREATE CLASSROOM
 
-export const createClassroomController =
-async (req, res) => {
+export const createClassroomController = async (
+   req,
+   res
+) => {
 
    try {
 
-      const classroom =
-         await createClassroom(
+      const classroom = await createClassroom(
+         req.body,
+         req.user
+      );
 
-            req.body,
-
-            req.user
-         );
-
-      sendResponse(
-
+      return sendResponse(
          res,
-
          201,
-
          true,
-
          "Classroom created successfully",
-
          classroom
       );
 
    } catch (error) {
 
-      res.status(400).json({
-
-         success: false,
-
-         message:
-            error.message
-      });
+      return sendResponse(
+         res,
+         400,
+         false,
+         error.message
+      );
    }
 };
 
 
+// GET ALL CLASSROOMS
 
-export const getAllClassroomsController =
-async (req, res) => {
+export const getAllClassroomsController = async (
+   req,
+   res
+) => {
 
    try {
 
       const classrooms =
          await getAllClassrooms(
-
             req.user.organizationId
          );
 
-      sendResponse(
-
+      return sendResponse(
          res,
-
          200,
-
          true,
-
          "Classrooms fetched successfully",
-
          classrooms
       );
 
    } catch (error) {
 
-      res.status(500).json({
-
-         success: false,
-
-         message:
-            error.message
-      });
+      return sendResponse(
+         res,
+         500,
+         false,
+         error.message
+      );
    }
 };
 
 
+// GET SINGLE CLASSROOM
 
-export const getClassroomByIdController =
-async (req, res) => {
+export const getClassroomByIdController = async (
+   req,
+   res
+) => {
 
    try {
 
       const classroom =
          await getClassroomById(
-
             req.params.classroomId,
-
             req.user.organizationId
          );
 
-      if (!classroom) {
-
-         return res.status(404).json({
-
-            success: false,
-
-            message:
-               "Classroom not found"
-         });
-      }
-
-      sendResponse(
-
+      return sendResponse(
          res,
-
          200,
-
          true,
-
          "Classroom fetched successfully",
-
          classroom
       );
 
    } catch (error) {
 
-      res.status(500).json({
+      return sendResponse(
+         res,
+         404,
+         false,
+         error.message
+      );
+   }
+};
 
-         success: false,
 
-         message:
-            error.message
-      });
+// GET STUDENTS OF CLASSROOM
+
+export const getStudentsOfClassroomController =
+async (req, res) => {
+
+   try {
+
+      const students =
+         await getStudentsOfClassroom(
+            req.params.classroomId,
+            req.user.organizationId
+         );
+
+      return sendResponse(
+         res,
+         200,
+         true,
+         "Students fetched successfully",
+         students
+      );
+
+   } catch (error) {
+
+      return sendResponse(
+         res,
+         500,
+         false,
+         error.message
+      );
    }
 };

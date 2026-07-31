@@ -151,3 +151,59 @@ async (
       .populate("subjectId")
       .populate("classroomId");
 };
+
+
+
+export const getMyAssignments =
+async (teacherUser)=>{
+
+   const teacher =
+   await TeacherProfile.findOne({
+
+      userId:
+         teacherUser._id,
+
+      organizationId:
+         teacherUser.organizationId
+   });
+
+   if(!teacher){
+
+      throw new Error(
+         "Teacher not found"
+      );
+   }
+
+   return await TeacherAssignment
+   .find({
+
+      teacherId:
+         teacher._id,
+
+      organizationId:
+         teacherUser.organizationId,
+
+      isActive:true
+   })
+
+   .populate(
+      "subjectId",
+      "name code"
+   )
+
+   .populate(
+      "classroomId",
+      "className section academicYear"
+   )
+
+   .sort({
+
+      academicYear:-1,
+
+      createdAt:-1
+   });
+
+};
+
+
+

@@ -1,24 +1,30 @@
 import { z } from "zod";
 
-export const createAdminSchema =
-z.object({
+export const createAdminSchema = z
+   .object({
+      fullName: z
+         .string()
+         .trim()
+         .min(3, "Full name must be at least 3 characters.")
+         .max(100, "Full name cannot exceed 100 characters."),
 
-   fullName:
-      z.string()
-      .min(3)
-      .max(100),
+      email: z
+         .string()
+         .trim()
+         .toLowerCase()
+         .email("Please enter a valid email address."),
 
-   email:
-      z.string()
-      .email(),
+      password: z
+         .string()
+         .min(6, "Password must be at least 6 characters.")
+         .max(50, "Password cannot exceed 50 characters."),
 
-   password:
-      z.string()
-      .min(6)
-      .max(50),
-
-   organizationId:
-      z.string()
-      .min(1)
-
-});
+      organizationId: z
+         .string()
+         .trim()
+         .regex(
+            /^[0-9a-fA-F]{24}$/,
+            "Invalid organization ID."
+         )
+   })
+   .strict();

@@ -26,59 +26,44 @@ import {
 
    getAllClassroomsController,
 
-   getClassroomByIdController
+   getClassroomByIdController,
+
+   getStudentsOfClassroomController
 
 } from "./classroom.controller.js";
 
 const router = express.Router();
 
-
-
 router.post(
-
    "/",
-
    protect,
-
-   authorizeRoles(
-      ROLES.ADMIN
-   ),
-
-   validate(
-      createClassroomSchema
-   ),
-
+   authorizeRoles(ROLES.ADMIN),
+   validate(createClassroomSchema),
    createClassroomController
 );
 
-
-
 router.get(
-
    "/",
-
    protect,
-
-   authorizeRoles(
-      ROLES.ADMIN
-   ),
-
+   authorizeRoles(ROLES.ADMIN),
    getAllClassroomsController
 );
 
-
+router.get(
+   "/:classroomId",
+   protect,
+   authorizeRoles(ROLES.ADMIN),
+   getClassroomByIdController
+);
 
 router.get(
-
-   "/:classroomId",
-
+   "/:classroomId/students",
    protect,
-
    authorizeRoles(
-      ROLES.ADMIN
+      ROLES.ADMIN,
+      ROLES.TEACHER
    ),
-
-   getClassroomByIdController
+   getStudentsOfClassroomController
 );
 
 export default router;

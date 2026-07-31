@@ -1,35 +1,12 @@
 import Subject from "../../models/subject.model.js";
 
-const generateCode = (name) => {
 
-   const words =
-      name.trim().split(" ");
+// CREATE SUBJECT
 
-   if (words.length === 1) {
-
-      return words[0]
-         .substring(0, 4)
-         .toUpperCase();
-   }
-
-   return words
-      .map(word => word[0])
-      .join("")
-      .toUpperCase();
-};
-
-
-
-export const createSubject =
-async (
+export const createSubject = async (
    subjectData,
    adminUser
 ) => {
-
-   const code =
-      generateCode(
-         subjectData.name
-      );
 
    const existingSubject =
       await Subject.findOne({
@@ -37,13 +14,25 @@ async (
          organizationId:
             adminUser.organizationId,
 
-         code
+         $or: [
+            {
+               code:
+                  subjectData.code
+                     .trim()
+                     .toUpperCase()
+            },
+            {
+               name:
+                  subjectData.name
+                     .trim()
+            }
+         ]
+
       });
 
    if (existingSubject) {
-
       throw new Error(
-         "Subject already exists"
+         "Subject already exists."
       );
    }
 
@@ -53,29 +42,36 @@ async (
          adminUser.organizationId,
 
       name:
-         subjectData.name,
+         subjectData.name.trim(),
 
-      code,
+      code:
+         subjectData.code
+            .trim()
+            .toUpperCase(),
 
       description:
-         subjectData.description || ""
+         subjectData.description?.trim() || ""
+
    });
+
 };
 
 
+// GET ALL SUBJECTS
 
 export const getAllSubjects =
 async (organizationId) => {
 
    return await Subject.find({
-
       organizationId
    }).sort({
-      createdAt: -1
+      name: 1
    });
+
 };
 
 
+// GET SUBJECT
 
 export const getSubjectById =
 async (
@@ -83,10 +79,20 @@ async (
    organizationId
 ) => {
 
-   return await Subject.findOne({
+   const subject =
+      await Subject.findOne({
 
-      _id: subjectId,
+         _id: subjectId,
 
-      organizationId
-   });
+         organizationId
+
+      });
+
+   if (!subject) {
+      throw new Error(
+         "Subject not found."
+      );
+   }
+
+   return subject;
 };

@@ -1,0 +1,10 @@
+export const HOMEWORK_LEVELS = {
+
+   EXCELLENT: "EXCELLENT",
+
+   GOOD: "GOOD",
+
+   AVERAGE: "AVERAGE",
+
+   POOR: "POOR"
+};
